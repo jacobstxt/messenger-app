@@ -1,12 +1,20 @@
-import { View, Text, StatusBar, TouchableOpacity, Image } from "react-native";
+import {View, Text, StatusBar, TouchableOpacity, Image, ScrollView} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import {useAppSelector} from "@/store";
+import {useAppSelector, useAppDispatch} from "@/store";
 import {IMAGE_URL} from "@/constants/Urls";
+import { logout } from "@/store/slices/authSlice";
 
 export default function HomeScreen() {
     const { user } = useAppSelector(state => state.auth);
+    const dispatch = useAppDispatch();
+
+    const onLogout = () => {
+        dispatch(logout());
+
+        router.replace("/");
+    };
 
     return (
         <View className="flex-1 bg-zinc-50 dark:bg-zinc-950">
@@ -17,9 +25,14 @@ export default function HomeScreen() {
                 className="absolute w-full h-[380px] rounded-full blur-[120px]"
             />
 
-            <SafeAreaView className="flex-1 px-8 justify-between py-16">
+            <SafeAreaView className="flex-1 px-8 justify-between ">
+                <ScrollView
+                    keyboardShouldPersistTaps="handled"
+                    contentContainerStyle={{paddingBottom: 10}}
+                    showsVerticalScrollIndicator={false}
+                >
 
-                <View className="items-center mt-10">
+                <View className="items-center mt-10 py-4">
                     <View className="bg-emerald-500/10 px-4 py-1 rounded-full mb-4 border border-emerald-500/20">
                         <Text className="text-emerald-600 dark:text-emerald-400 text-[10px] font-bold tracking-[3px] uppercase">
                             чат система
@@ -81,8 +94,18 @@ export default function HomeScreen() {
                         </Text>
                     </TouchableOpacity>
 
-                </View>
+                    <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={onLogout}
+                        className="bg-red-500/10 border border-red-500/20 py-4 rounded-2xl items-center"
+                    >
+                        <Text className="text-red-500 text-xl font-bold tracking-tight">
+                            Вийти з аккаунту
+                        </Text>
+                    </TouchableOpacity>
 
+                </View>
+                </ScrollView>
             </SafeAreaView>
         </View>
     );
